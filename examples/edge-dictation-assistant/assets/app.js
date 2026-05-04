@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-const socket = io(`http://${window.location.host}`);
+const ui = new WebUI();
 
 const transcriptionText = document.getElementById('transcription-text');
 const partialText = document.getElementById('partial-text');
@@ -29,7 +29,7 @@ function resetSilenceTimer() {
 
 function startRecording() {
     isRecording = true;
-    socket.emit('start_dictation', {});
+    ui.send_message('start_dictation');
     resetSilenceTimer();
     updateUI();
 }
@@ -37,7 +37,7 @@ function startRecording() {
 function pauseRecording() {
     isRecording = false;
     clearTimeout(silenceTimer);
-    socket.emit('stop_dictation', {});
+    ui.send_message('stop_dictation');
     partialText.textContent = '';
     updateUI();
 }
@@ -78,7 +78,7 @@ newRecordingButton.addEventListener('click', () => {
     fullText = '';
     transcriptionText.textContent = '';
     partialText.textContent = '';
-    socket.emit('new_recording', {});
+    ui.send_message('new_recording');
     updateUI();
 });
 
@@ -92,7 +92,7 @@ copyButton.addEventListener('click', () => {
     });
 });
 
-socket.on('transcription', (data) => {
+ui.on_message('transcription', (data) => {
     if (data.type === 'partial_text') {
         partialText.textContent = data.text;
         resetSilenceTimer();
@@ -107,7 +107,7 @@ socket.on('transcription', (data) => {
     placeholderText.style.display = 'none';
 });
 
-socket.on('recording_reset', () => {
+ui.on_message('recording_reset', () => {
     fullText = '';
     transcriptionText.textContent = '';
     partialText.textContent = '';

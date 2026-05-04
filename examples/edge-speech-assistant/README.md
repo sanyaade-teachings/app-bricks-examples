@@ -142,18 +142,18 @@ The Python® backend is small: it wires the `web_ui` events to the `tts` Brick a
 
 ### 💻 Frontend (`index.html` + `app.js`)
 
-The page is a single-screen editor with a Play/Stop toggle button and a timer. All state changes go through a Socket.IO connection to the `web_ui` Brick.
+The page is a single-screen editor with a Play/Stop toggle button and a timer. All state changes go through a `WebUI` connection to the `web_ui` Brick.
 
-- **Sending text**: When the user presses Play, the frontend emits a `speak` event with the current textarea value. Pressing the same button while speaking emits `stop` instead.
+- **Sending text**: When the user presses Play, the frontend sends a `speak` event with the current textarea value. Pressing the same button while speaking sends `stop` instead.
 
   ```javascript
   playStopButton.addEventListener('click', () => {
       if (isSpeaking) {
-          socket.emit('stop', {});
+          ui.send_message('stop');
       } else {
           const text = textInput.value.trim();
           if (text) {
-              socket.emit('speak', { text });
+              ui.send_message('speak', { text });
           }
       }
   });
@@ -162,7 +162,7 @@ The page is a single-screen editor with a Play/Stop toggle button and a timer. A
 - **Status synchronization**: The backend's `speaking` messages drive the icon, label, timer, and disabled-state of the controls so the UI always reflects what the synthesizer is actually doing.
 
   ```javascript
-  socket.on('speaking', (data) => {
+  ui.on_message('speaking', (data) => {
       if (data.status === 'started') {
           isSpeaking = true;
           startTimer();

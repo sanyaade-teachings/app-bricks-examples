@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
-const socket = io(`http://${window.location.host}`);
+const ui = new WebUI();
 
 const textInput = document.getElementById('text-input');
 const playStopButton = document.getElementById('play-stop-button');
@@ -59,11 +59,11 @@ function updateControls() {
 
 playStopButton.addEventListener('click', () => {
     if (isSpeaking) {
-        socket.emit('stop', {});
+        ui.send_message('stop');
     } else {
         const text = textInput.value.trim();
         if (text) {
-            socket.emit('speak', { text });
+            ui.send_message('speak', { text });
         }
     }
 });
@@ -78,7 +78,7 @@ resetButton.addEventListener('click', () => {
 
 textInput.addEventListener('input', updateControls);
 
-socket.on('speaking', (data) => {
+ui.on_message('speaking', (data) => {
     if (data.status === 'started') {
         isSpeaking = true;
         startTimer();
